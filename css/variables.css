@@ -1,7 +1,6 @@
 :root {
 	color-scheme: light dark;
 
-
 	--white: #FFFFFF;
 	--black: #000000;
 	--gray-50: #F4F6FA;
@@ -24,6 +23,27 @@
 	--bg-color: light-dark(var(--gray-50), var(--blue-900));
 	--bg-accent-color: light-dark(var(--blue-100), var(--blue-950));
 	--theme-icon-color: light-dark(var(--gray-500), var(--white));
+	--main-text-color: light-dark(var(--blue-900), var(--white));
+	--muted-text-color: light-dark(var(--gray-500), var(--blue-300));
+
+
+	--text-preset-1: 500 9rem / 100% "Rubik", sans-serif;
+	--text-preset-2-medium: 500 4rem / 100% "Rubik", sans-serif;
+	--text-preset-2-light: 300 4rem / 100% "Rubik", sans-serif;
+	--text-preset-3: 500 2.25rem / 120% "Rubik", sans-serif;
+	--text-preset-4: 500 1.75rem / 100% "Rubik", sans-serif;
+	--text-preset-5-medium: 500 1.5rem / 150% "Rubik", sans-serif;
+	--text-preset-5-regular: 400 1.5rem / 150% "Rubik", sans-serif;
+	--text-preset-6: italic 400 1.25rem / 150% "Rubik", sans-serif;
+
+	--text-preset-1-mobile: 500 5.5rem / 100% "Rubik", sans-serif;
+	--text-preset-2-medium-mobile: 500 2.5rem / 100% "Rubik", sans-serif;
+	--text-preset-2-light-mobile: 300 2.5rem / 100% "Rubik", sans-serif;
+	--text-preset-3-mobile: 500 1.25rem / 120% "Rubik", sans-serif;
+	--text-preset-4-mobile: 500 1.125rem / 100% "Rubik", sans-serif;
+	--text-preset-5-mobile: italic 400 0.875rem / 150% "Rubik", sans-serif;
+
+
 
 	&[data-theme="light"] {
 		color-scheme: light;
