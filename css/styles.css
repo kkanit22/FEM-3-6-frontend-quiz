@@ -1,0 +1,64 @@
+@import "resets.css";
+@import "variables.css";
+
+body {
+  background: var(--bg-color);
+	font-family: "Rubik", sans-serif; 
+  min-height: 100vh;
+  position: relative;
+}
+
+:root[data-theme="dark"] {
+  body::after {
+    /* color: var(--bg-accent-color); */
+    content: url(../assets/images/pattern-background-mobile-dark.svg);
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+
+		@media (min-width: 640px) {
+			content: url(../assets/images/pattern-background-tablet-dark.svg);
+		}
+		@media (min-width: 1024px) {
+			content: url(../assets/images/pattern-background-desktop-dark.svg);
+		}
+  }
+}
+:root[data-theme="light"] {
+  body::after {
+    color: var(--bg-accent-color);
+    content: url(../assets/images/pattern-background-mobile-light.svg);
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+
+		@media (min-width: 640px) {
+			content: url(../assets/images/pattern-background-tablet-light.svg);
+		}
+		@media (min-width: 1024px) {
+			content: url(../assets/images/pattern-background-desktop-light.svg);
+		}
+  }
+}
+
+/* .background-pattern {
+  color: var(--bg-accent-color);
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+	z-index: -1;
+
+  img {
+		color: var(--bg-accent-color);
+    height: 100%;
+    width: 100%;
+  }
+} */
