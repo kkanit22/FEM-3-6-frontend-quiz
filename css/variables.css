@@ -23,6 +23,7 @@
 
 	--bg-color: light-dark(var(--gray-50), var(--blue-900));
 	--bg-accent-color: light-dark(var(--blue-100), var(--blue-950));
+	--theme-icon-color: light-dark(var(--gray-500), var(--white));
 
 	&[data-theme="light"] {
 		color-scheme: light;
