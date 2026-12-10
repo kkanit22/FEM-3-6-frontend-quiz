@@ -48,14 +48,14 @@
 					</div>
 					<p>Pick a subject to get started.</p>
 				</article>
-				<article class="question">
+				<article class="question hidden">
 					<div class="question-counter">
 						<span>Question <span class="current-question-number"></span> of 10</span>
 						<p class="question-text"></p>
 					</div>
 					<div class="question-count-meter"><span class="question-count-bar"></span></div>
 				</article>
-				<article class="score-card hidden">
+				<article class="scorecard-message">
 					<h1>Quiz completed</h1>
 					<h2>You scored...</h2>
 				</article>
@@ -91,7 +91,7 @@
 						<span class="option-text">Accessibility</span>
 					</button>
 				</form>
-				<form class="answers" aria-live="polite">
+				<form class="answers hidden" aria-live="polite">
 					<fieldset class="answer-options options-array">
 						<legend class="visually-hidden">Answer Options</legend>
 						<label class="option">
@@ -117,6 +117,19 @@
 					</fieldset>
 					<button type="submit">Submit Answer</button>
 					<div class="error-message hidden">Please select an answer</div>
+				</form>
+				<form class="scorecard">
+					<div class="score-card">
+						<div class="topic-label" data-topic="accessibility">
+							<div class="topic-icon"></div>
+							<span class="topic-name">Accessibility</span>
+						</div>
+						<div class="score">
+							<div class="score-value">8</div>
+							<div class="question-count">out of 10</div>
+						</div>
+					</div>
+					<button type="submit">Play Again</button>
 				</form>
 			</section>
 		</div>

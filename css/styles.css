@@ -1,27 +1,7 @@
 @import "resets.css";
 @import "variables.css";
 
-body {
-  background: var(--bg-color);
-  color: var(--main-text-color);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  font: var(--text-preset);
-  line-height: 100%;
-  min-height: 100vh;
-  position: relative;
-  width: 100%;
 
-  @media (min-width: 640px) {
-    padding: 2.5rem 4rem;
-  }
-  @media (min-width: 1024px) {
-    justify-content: space-between;
-    padding: 4.75rem 8.85rem;
-  }
-}
 /* Background accent patterns for both light and dark themes */
 :root[data-theme="dark"] {
   body::after {
@@ -63,22 +43,7 @@ body {
   }
 }
 
-h1 {
-  font: var(--text-preset-2-light-mobile);
-
-  @media (min-width: 640px) {
-    font: var(--text-preset-2-light);
-  }
-}
-
-h2 {
-  font: var(--text-preset-2-medium-mobile);
-
-  @media (min-width: 640px) {
-    font: var(--text-preset-2-medium);
-  }
-}
-
+/* Header styles */
 .theme-toggle {
   display: flex;
   justify-content: space-between;
@@ -87,40 +52,6 @@ h2 {
   padding: 0 1rem;
   width: 100%;
 
-  .topic-label {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    .topic-icon {
-      border-radius: 0.25rem;
-      height: 2.5rem;
-      width: 2.5rem;
-    }
-    .topic-name {
-      font: var(--text-preset-4-mobile);
-
-      @media (min-width: 640px) {
-        font: var(--text-preset-4);
-      }
-    }
-    &[data-topic="html"] .topic-icon {
-      background: var(--purple-100);
-      content: url(../assets/images/icon-html.svg);
-    }
-    &[data-topic="css"] .topic-icon {
-      background: var(--purple-100);
-      content: url(../assets/images/icon-css.svg);
-    }
-    &[data-topic="javascript"] .topic-icon {
-      background: var(--purple-100);
-      content: url(../assets/images/icon-js.svg);
-    }
-    &[data-topic="accessibility"] .topic-icon {
-      background: var(--purple-100);
-      content: url(../assets/images/icon-accessibility.svg);
-    }
-  }
   .theme-switch {
     cursor: pointer;
     display: inline-flex;
@@ -178,13 +109,66 @@ h2 {
     }
   }
 }
+/** 
+ * topic-label is also used in the scorecard component
+ * so I have lifted the styles
+ */
+.topic-label {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
 
+	.topic-icon {
+		border-radius: 0.25rem;
+		height: 2.5rem;
+		width: 2.5rem;
+	}
+	.topic-name {
+		font: var(--text-preset-4-mobile);
+
+		@media (min-width: 640px) {
+			font: var(--text-preset-4);
+		}
+	}
+	&[data-topic="html"] .topic-icon {
+		background: var(--purple-100);
+		content: url(../assets/images/icon-html.svg);
+	}
+	&[data-topic="css"] .topic-icon {
+		background: var(--purple-100);
+		content: url(../assets/images/icon-css.svg);
+	}
+	&[data-topic="javascript"] .topic-icon {
+		background: var(--purple-100);
+		content: url(../assets/images/icon-js.svg);
+	}
+	&[data-topic="accessibility"] .topic-icon {
+		background: var(--purple-100);
+		content: url(../assets/images/icon-accessibility.svg);
+	}
+}
+
+/* Element Styles */
 main {
   display: flex;
   justify-content: center;
   flex: 1;
   max-height: 36.75rem;
   width: 100%;
+}
+h1 {
+  font: var(--text-preset-2-light-mobile);
+
+  @media (min-width: 640px) {
+    font: var(--text-preset-2-light);
+  }
+}
+h2 {
+  font: var(--text-preset-2-medium-mobile);
+
+  @media (min-width: 640px) {
+    font: var(--text-preset-2-medium);
+  }
 }
 button[type="submit"] {
   border: 0;
@@ -374,6 +358,44 @@ button[type="submit"] {
     border: 0;
   }
 }
+.scorecard {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+
+	.score-card {
+		background: var(--bg-option-color);
+		border-radius: 0.75rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		padding: 2rem;
+		width: 100%;
+	
+		.score {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+			align-items: center;
+	
+			.score-value {
+				font: var(--text-preset-1-mobile);
+	
+				@media (min-width: 640px) {
+					font: var(--text-preset-1);
+				}
+			}
+			.question-count {
+				color: var(--muted-text-color);
+			}
+			
+		}
+	}
+}
+
+
+
 
 .hidden {
   display: none;
