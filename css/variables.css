@@ -22,6 +22,7 @@
 
 	--bg-color: light-dark(var(--gray-50), var(--blue-900));
 	--bg-accent-color: light-dark(var(--blue-100), var(--blue-950));
+	--bg-option-color: light-dark(var(--white), var(--blue-850));
 	--theme-icon-color: light-dark(var(--gray-500), var(--white));
 	--main-text-color: light-dark(var(--blue-900), var(--white));
 	--muted-text-color: light-dark(var(--gray-500), var(--blue-300));
