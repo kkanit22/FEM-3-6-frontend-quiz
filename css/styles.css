@@ -149,6 +149,27 @@
 }
 
 /* Element Styles */
+body {
+  background: var(--bg-color);
+  color: var(--main-text-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  font: var(--text-preset);
+  line-height: 100%;
+  min-height: 100vh;
+  position: relative;
+  width: 100%;
+
+  @media (min-width: 640px) {
+    padding: 2.5rem 4rem;
+  }
+  @media (min-width: 1024px) {
+    justify-content: space-between;
+		padding: 4.75rem 8.85rem;
+  }
+}
 main {
   display: flex;
   justify-content: center;
@@ -266,7 +287,7 @@ button[type="submit"] {
       border-radius: 0.5rem;
       display: inline-block;
       height: 100%;
-      width: 50%;
+      width: 0;
     }
   }
 }
@@ -289,6 +310,7 @@ button[type="submit"] {
     align-items: center;
     gap: 1rem;
     padding: 1rem;
+		position: relative;
 
     @media (min-width: 640px) {
       gap: 2rem;
@@ -353,6 +375,65 @@ button[type="submit"] {
         color: var(--white);
       }
     }
+		&.correct:has(div.answer-letter, input[type="radio"]:checked, span.option-text) {
+			box-shadow: inset 0 0 0 3px var(--green-500);
+
+			&::after {
+				background: url('../assets/images/icon-correct.svg');
+				background-size: contains;
+				background-repeat: no-repeat;
+				background-position: center;
+				content: '';
+				display: inline-block;
+				height: 2rem;
+				width: 2rem;
+				position: absolute;
+				top: 50%;
+				right: 1rem;
+				transform: translateY(-50%);
+			}
+			& .answer-letter {
+				background: var(--green-500);
+			}
+		}
+		&.incorrect:has(div.answer-letter, input[type="radio"]:checked, span.option-text) {
+			box-shadow: inset 0 0 0 3px var(--red);
+
+			&::after {
+				background: url('../assets/images/icon-incorrect.svg');
+				background-size: contains;
+				background-repeat: no-repeat;
+				background-position: center;
+				content: '';
+				display: inline-block;
+				height: 2rem;
+				width: 2rem;
+				position: absolute;
+				top: 50%;
+				right: 1rem;
+				transform: translateY(-50%);
+			}
+			& .answer-letter {
+				background: var(--red);
+			}
+		}
+		&.correct-answer:has(div.answer-letter, input[type="radio"], span.option-text) {
+
+			&::after {
+				background: url('../assets/images/icon-correct.svg');
+				background-size: contains;
+				background-repeat: no-repeat;
+				background-position: center;
+				content: '';
+				display: inline-block;
+				height: 2rem;
+				width: 2rem;
+				position: absolute;
+				top: 50%;
+				right: 1rem;
+				transform: translateY(-50%);
+			}
+		}
   }
   &.answer-options {
     border: 0;

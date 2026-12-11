@@ -41,7 +41,7 @@
 	<main>
 		<div class="main-content">
 			<section class="header">
-				<article class="start-page hidden">
+				<article class="start-page">
 					<div>
 						<h1>Welcome to the</h1>
 						<h2>Frontend Quiz!</h2>
@@ -55,13 +55,13 @@
 					</div>
 					<div class="question-count-meter"><span class="question-count-bar"></span></div>
 				</article>
-				<article class="scorecard-message">
+				<article class="scorecard-message hidden">
 					<h1>Quiz completed</h1>
 					<h2>You scored...</h2>
 				</article>
 			</section>
 			<section class="forms">
-				<form class="topic-selector options-array hidden">
+				<form class="topic-selector options-array">
 					<button class="option html">
 						<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 40 40">
 							<path fill="#FF7E35"
@@ -94,38 +94,46 @@
 				<form class="answers hidden" aria-live="polite">
 					<fieldset class="answer-options options-array">
 						<legend class="visually-hidden">Answer Options</legend>
-						<label class="option">
+						<label class="option option-a" aria-live="polite">
 							<div class="answer-letter">A</div>
-							<input type="radio" id="answer-a" name="answer-option">
-							<span class="option-text">3:1</span>
+							<div>
+								<input type="radio" id="answer-a" name="answer-option">
+								<span class="option-text"></span>
+							</div>
 						</label>
-						<label class="option">
+						<label class="option" aria-live="polite">
 							<div class="answer-letter">B</div>
-							<input type="radio" id="answer-b" name="answer-option">
-							<span class="option-text">4.5 : 1</span>
+							<div>
+								<input type="radio" id="answer-b" name="answer-option">
+								<span class="option-text"></span>
+							</div>
 						</label>
-						<label class="option">
+						<label class="option" aria-live="polite">
 							<div class="answer-letter">C</div>
-							<input type="radio" id="answer-c" name="answer-option">
-							<span class="option-text">7:1</span>
+							<div>
+								<input type="radio" id="answer-c" name="answer-option">
+								<span class="option-text"></span>
+							</div>
 						</label>
-						<label class="option">
+						<label class="option" aria-live="polite">
 							<div class="answer-letter">D</div>
-							<input type="radio" id="answer-d" name="answer-option">
-							<span class="option-text">2:1</span>
+							<div>
+								<input type="radio" id="answer-d" name="answer-option">
+								<span class="option-text"></span>
+							</div>
 						</label>
 					</fieldset>
 					<button type="submit">Submit Answer</button>
 					<div class="error-message hidden">Please select an answer</div>
 				</form>
-				<form class="scorecard">
+				<form class="scorecard hidden">
 					<div class="score-card">
-						<div class="topic-label" data-topic="accessibility">
+						<div class="topic-label" data-topic="">
 							<div class="topic-icon"></div>
-							<span class="topic-name">Accessibility</span>
+							<span class="topic-name"></span>
 						</div>
 						<div class="score">
-							<div class="score-value">8</div>
+							<div class="score-value"></div>
 							<div class="question-count">out of 10</div>
 						</div>
 					</div>
