@@ -469,6 +469,7 @@ button[type="submit"] {
 			}
 			.question-count {
 				color: var(--muted-text-color);
+				font: var(--text-preset-4-mobile);
 			}
 			
 		}

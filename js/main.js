@@ -1,24 +1,46 @@
-
-const quizIndex = {
+// ------ Constants & Configuration ------
+const QUIZ_INDEX = {
 	html: 0,
 	css: 1,
 	javascript: 2,
 	accessibility: 3,
-}
+};
 
-async function fetchData(url) {
+const SECTION_PANELS = {
+	start: ['startPanel', 'topicSelectorPanel'],
+	quiz: ['questionPanel', 'answersPanel'],
+	score: ['scorecardMessagePanel', 'scorecardPanel'],
+};
+
+const ALL_PANELS = [
+	'startPanel',
+	'questionPanel',
+	'scorecardMessagePanel',
+	'topicSelectorPanel',
+	'answersPanel',
+	'scorecardPanel',
+];
+
+// ------ Helpers ------
+const fetchData = async (url) => {
 	const response = await fetch(url);
-	const data = await response.json();
-	return data;
-}
+	if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+	return response.json();
+};
 
 const shuffleArray = (array) => {
-	for (let i = array.length - 1; i > 0; i--) {
+	const newArray = [...array];
+	for (let i = newArray.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
-		[array[i], array[j]] = [array[j], array[i]];
+		[newArray[i], newArray[j]] = [newArray[j], newArray[i]];
 	}
-	return array;
+	return newArray;
 }
+
+const getCurrentQuestionObj = (state) => {
+	const quiz = state.quizData.quizzes?.[state.quizIndex];
+	return quiz?.questions?.[state.currentQuestion - 1] ?? null;
+};
 
 // ------  State Management  ------
 const initialState = {
@@ -26,57 +48,99 @@ const initialState = {
 	quizData: {},
 	quizTopic: '',
 	quizIndex: 0,
-	currentQuestion: '',
+	currentQuestion: 0,
+	shuffledOptions: [],
+	selectedAnswer: null,
 	score: 0,
 	quizSection: 'start',
 }
 
-async function reduceState(origState, action) {
+const reduceState = (origState, action) => {
 	switch (action.type) {
 		case 'TOGGLE_THEME':
 			return {
 				...origState,
 				theme: origState.theme === 'light' ? 'dark' : 'light',
 			}
-		case 'GET_QUIZ_DATA':
-			const data = await fetchData('./assets/data.json').then((data) => data);
+
+		case 'SET_QUIZ_DATA':
 			return {
 				...origState,
-				quizData: data,
+				quizData: action.value,
 			}
+
 		case 'TOPIC_SELECTION':
+			const index = QUIZ_INDEX[action.value.toLowerCase()];
+			const firstQuestion = origState.quizData.quizzes[index].questions[0];
 			return {
 				...origState,
 				quizTopic: action.value,
-				quizIndex: quizIndex[action.value.toLowerCase()],
+				quizIndex: index,
 				quizSection: 'quiz',
 				currentQuestion: 1,
-				panels: {
-					startPanel: 'hidden',
-					questionPanel: '',
-					scorecardMessagePanel: 'hidden',
-					topicSelectorPanel: 'hidden',
-					answersPanel: '',
-					scorecardPanel: 'hidden'
+				score: 0,
+				selectedAnswer: null,
+				shuffledOptions: shuffleArray(firstQuestion.options),
+			}
+
+		case 'SUBMIT_ANSWER':
+			const currentQuestion = getCurrentQuestionObj(origState);
+			const isCorrect = action.value === currentQuestion?.answer;
+			return {
+				...origState,
+				score: isCorrect ? origState.score + 1 : origState.score,
+				selectedAnswer: action.value,
+			}
+
+		case 'CONTINUE':
+			const nextQuestionNum = origState.currentQuestion + 1;
+			const totalQuestions = origState.quizData.quizzes[origState.quizIndex].questions.length;
+			if (nextQuestionNum > totalQuestions) {
+				return {
+					...origState,
+					selectedAnswer: null,
+					quizSection: 'score',
 				}
 			}
-		case 'SUBMIT_ANSWER':
-			let score = origState.score;
-			const selectedAnswer = [...dom.answerOptions].find(label => label.querySelector('input[type="radio"]').checked);
-			if (selectedAnswer.querySelector('.option-text').textContent === action.value) score += 1;
+			const nextQuestion = origState.quizData.quizzes[origState.quizIndex].questions[nextQuestionNum - 1];
 			return {
 				...origState,
-				score: score,
-				selectedAnswer: selectedAnswer,
+				selectedAnswer: null,
+				currentQuestion: nextQuestionNum,
+				shuffledOptions: shuffleArray(nextQuestion.options),
 			}
-		case 'CONTINUE':
-			return {
-				...origState,
-				selectedAnswer: '',
-				currentQuestion: ++origState.currentQuestion,
-			}
+
 		default:
-			return origState;
+return origState;
+	}
+}
+
+// ------ View Model ------
+const getViewModel = (state) => {
+	const visiblePanels = SECTION_PANELS[state.quizSection] || null;
+	const currentQuestionObj = state.quizSection === 'quiz' ? getCurrentQuestionObj(state) : null;
+
+	let result = null;
+	if (state.quizSection === 'quiz' && state.selectedAnswer) {
+		result = {
+			isCorrect: state.selectedAnswer === currentQuestionObj.answer,
+			selectedText: state.selectedAnswer,
+			correctText: currentQuestionObj.answer,
+		}
+	}
+
+	return {
+		theme: state.theme,
+		quizTopic: state.quizTopic,
+		questionNumber: state.currentQuestion,
+		totalQuestions: state.quizSection === 'quiz'
+			? state.quizData.quizzes[state.quizIndex].questions.length
+			: 10,
+		questionText: currentQuestionObj?.question ?? '',
+		answers: state.shuffledOptions,
+		result,
+		visiblePanels,
+		score: state.quizSection === 'score' ? state.score : undefined,
 	}
 }
 
@@ -97,134 +161,109 @@ const dom = {
 	answerOptions: document.querySelectorAll('label.option'),
 	submitButton: document.querySelector('.answers button[type="submit"]'),
 	scorecardPanel: document.querySelector('.scorecard'),
+	scoreValue: document.querySelector('.score-value'),
+	playAgainButton: document.querySelector('.scorecard button[type="submit"]'),
 }
 
-const getViewModel = (state) => {
-	let question, answer, answersArray, result, hiddenPanels;
-	if (state.quizSection === 'start') {
-		hiddenPanels = {
-			startPanel: '', questionPanel: 'hidden',
-			scorecardMessagePanel: 'hidden', topicSelectorPanel: '',
-			answersPanel: 'hidden', scorecardPanel: 'hidden'
-		};
-		question = '';
-		answersArray = [];
-		answer = '';
-	}
-	if (state.quizSection === 'quiz') {
-		hiddenPanels = {
-			startPanel: 'hidden', questionPanel: '',
-			scorecardMessagePanel: 'hidden', topicSelectorPanel: 'hidden',
-			answersPanel: '', scorecardPanel: 'hidden'
-		};
-		const index = quizIndex[state.quizTopic.toLowerCase()];
-		const questions = state.quizData.quizzes[index].questions;
-		question = questions[state.currentQuestion - 1].question;
-		answersArray = questions[state.currentQuestion - 1].options;
-		answer = questions[state.currentQuestion - 1].answer;
-		result = undefined;
-		if (!!state.selectedAnswer) {
-			if (state.selectedAnswer.querySelector('.option-text').textContent === answer) {
-				result = {
-					correct: true,
-					selectedAnswer: state.selectedAnswer,
-				}
-			} else {
-				result = {
-					correct: false,
-					selectedAnswer: state.selectedAnswer,
-					correctAnswer: [...dom.answerOptions].find(label => label.querySelector('.option-text').textContent === answer),
-				}
-			}
-		} else shuffleArray(answersArray);
-	}
-	if (state.quizSection === 'score') {
-		hiddenPanels = {
-			startPanel: 'hidden', questionPanel: 'hidden',
-			scorecardMessagePanel: '', topicSelectorPanel: 'hidden',
-			answersPanel: 'hidden', scorecardPanel: ''
-		};
-		question = '';
-		answersArray = [];
-		answer = '';
-	}
-	return {
-		theme: state.theme,
-		quizTopic: state.quizTopic,
-		questionNumber: state.currentQuestion,
-		questionText: question,
-		answers: answersArray,
-		result: result,
-		panels: hiddenPanels,
-	}
-}
+
 
 const updateDOM = (viewModel) => {
 	dom.root.dataset.theme = viewModel.theme;
+	dom.themeSwitch.checked = viewModel.theme === 'dark';
 	localStorage.setItem('theme', viewModel.theme);
+
+	// Setting topic labels on start panel
 	for (const label of dom.topicLabels) {
-		label.dataset.topic = !!viewModel.quizTopic ? viewModel.quizTopic.toLowerCase() : '';
+		label.dataset.topic = viewModel.quizTopic.toLowerCase();
 		label.querySelector('.topic-name').textContent = viewModel.quizTopic;
 	}
-	if (!!viewModel.questionNumber) {
-		const meterPercent = (viewModel.questionNumber - 1) * 10;
+
+	// Setting panel visibility
+	for (const panel of ALL_PANELS) {
+		const hidden = !viewModel.visiblePanels.includes(panel);
+		dom[panel].classList.toggle('hidden', hidden);
+	}
+
+	// Question tracking
+	if (viewModel.questionNumber > 0) {
+		const meterPercent = (viewModel.questionNumber - 1) / viewModel.totalQuestions * 100;
 		dom.questionMeter.style.width = `${meterPercent}%`;
-	}
-	if (!!viewModel.questionText) {
 		dom.questionNumber.textContent = viewModel.questionNumber;
+	}
+
+	if (viewModel.questionText) {
 		dom.questionText.textContent = viewModel.questionText;
-		for (const [idx, answer] of dom.answerOptions.entries()) {
-			answer.querySelector('.option-text').textContent = viewModel.answers[idx];
-		}
 	}
-	if (!!viewModel.result) {
-		if (viewModel.result.correct) {
-			viewModel.result.selectedAnswer.classList.add('correct');
-		} else {
-			viewModel.result.selectedAnswer.classList.add('incorrect');
-			viewModel.result.correctAnswer.classList.add('correct-answer');
+
+	// Answers and correct states
+	dom.answerOptions.forEach((option, idx) => {
+		const optionText = viewModel.answers[idx];
+		const radio = option.querySelector('input[type="radio"]');
+		option.querySelector('.option-text').textContent = optionText;
+
+		option.classList.remove('correct', 'incorrect', 'correct-answer');
+		radio.checked = viewModel.result?.selectedText === optionText;
+
+		if (viewModel.result) {
+			if (optionText === viewModel.result.selectedText) {
+				option.classList.add(viewModel.result.isCorrect ? 'correct' : 'incorrect');
+			} else if (optionText === viewModel.result.correctText && !viewModel.result.isCorrect) {
+				option.classList.add('correct-answer');
+			}
 		}
-		dom.submitButton.textContent = 'Continue';
-	} else {
-		for (const answer of dom.answerOptions) {
-			answer.classList.remove('correct', 'incorrect', 'correct-answer');
-		}
-		dom.submitButton.textContent = 'Submit Answer';
-	}
-	for (const [key, value] of Object.entries(viewModel.panels)) {
-		dom[key].classList.contains('hidden') && value === 'hidden'
-			? null
-			: value === 'hidden'
-				? dom[key].classList.add('hidden')
-				: dom[key].classList.remove('hidden');
+	});
+
+	// Submit button text
+	dom.submitButton.textContent = viewModel.result ? 'Continue' : 'Submit Answer';
+
+	// Score value text
+	if (viewModel.score !== undefined) {
+		dom.scoreValue.textContent = viewModel.score
 	}
 }
 
 // ------  Event Listeners and Dispatcher  ------
 let currentState = initialState;
-async function dispatch(action) {
-	currentState = await reduceState(currentState, action);
+
+const dispatch = (action) => {
+	currentState = reduceState(currentState, action);
 	const viewModel = getViewModel(currentState);
 	updateDOM(viewModel);
 }
 
-dispatch({ type: 'GET_QUIZ_DATA' });
+fetchData('./assets/data.json')
+	.then((data) => dispatch({ type: 'SET_QUIZ_DATA', value: data }))
+	.catch((error) => console.error('Failed to load quiz data:', error));
 
-dom.themeSwitch.addEventListener('change', () => dispatch({ type: 'TOGGLE_THEME' }));
+dom.themeSwitch.addEventListener('change', () => {
+	dispatch({ type: 'TOGGLE_THEME' })
+});
+
 for (const button of dom.topicOptions) {
-	button.addEventListener('click', function (e) {
+	button.addEventListener('click', (e) => {
 		e.preventDefault();
-		dispatch({ type: 'TOPIC_SELECTION', value: this.querySelector('.option-text').textContent });
+		const topic = button.querySelector('.option-text').textContent;
+		dispatch({ type: 'TOPIC_SELECTION', value: topic });
 	});
 }
+
 dom.submitButton.addEventListener('click', (e) => {
 	e.preventDefault();
-	e.target.textContent === 'Submit Answer'
-		? dispatch({
-			type: 'SUBMIT_ANSWER',
-			value: currentState.quizData.quizzes[currentState.quizIndex].questions[currentState.currentQuestion - 1].answer
-		})
-		: dispatch({ type: 'CONTINUE' });
+
+	if (currentState.selectedAnswer) {
+		dispatch({ type: 'CONTINUE' });
+		return;
+	}
+	const checkedOption = [...dom.answerOptions].find(
+		(label) => label.querySelector('input[type="radio"]').checked
+	);
+
+	if (!checkedOption) {
+		dispatch({ type: 'EMPTY_SUBMISSION' });
+		return;
+	}
+
+	const selectedText = checkedOption.querySelector('.option-text').textContent;
+	dispatch({ type: 'SUBMIT_ANSWER', value: selectedText });
 })
 
-dom.themeSwitch.checked = dom.root.dataset.theme === 'dark' ? true : false;
